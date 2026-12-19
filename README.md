@@ -1,401 +1,238 @@
-# Placement Portal Application V2
+# Placement Portal Application
 
-A full-stack campus recruitment platform that streamlines the placement process between **Students**, **Companies**, and **Placement Administrators**.
+A full-stack campus placement portal prototype built as a college project for **Modern Application Development II (MAD-II)**. The application is intended to support interactions between students, recruiting companies, and placement administrators.
 
-The application provides a centralized system for managing job postings, student applications, interview scheduling, placement records, and recruitment analytics while enforcing role-based access control and approval workflows.
+> **Project status: Archived - incomplete and no longer maintained.**
+>
+> Development has been discontinued. This repository is preserved as a record of the project and its development; it is not a finished product and should not be used in production.
 
----
+## Overview
 
-## Features
+The project explores a role-based placement workflow. Students can register and maintain a profile, companies can register and propose placement drives, and administrators can review companies, drives, students, and applications.
 
-### Authentication & Authorization
+The repository contains a Flask REST API, a Vue 3 frontend, SQLAlchemy models, and source code for optional Redis/Celery background processing. The backend and frontend are at different levels of completion: several API workflows are implemented, while multiple student- and company-facing frontend pages remain placeholder views.
 
-* JWT-based authentication
-* Role-based access control (Admin, Company, Student)
-* Student self-registration
-* Company registration with admin approval workflow
-* Secure login and session management
-* Protected dashboard routes
+## Current implementation
 
-### Student Portal
+The items below describe functionality represented in the source code. They are not a claim that every workflow has been tested end to end.
 
-* Student profile management
-* Education and skills tracking
-* Resume management
-* Browse and search job opportunities
-* Apply for placement drives
-* Track application status
-* View interview schedules
-* Download offer letters and placement confirmations
+### Backend
 
-### Company Portal
+- JWT-based login and registration endpoints for students and companies.
+- Role claims and route guards for administrator, company, and student access.
+- Student profile retrieval and updates, approved-drive listing, drive applications, application history, placement records, and an application-export task endpoint.
+- Company profile retrieval and updates, placement-drive creation and closing, application review/status updates, interview scheduling, and interview-result updates.
+- Administrator endpoints for dashboard statistics and management actions involving companies, students, placement drives, and applications.
+- SQLAlchemy models for users, students, student skills, companies, placement drives, eligible branches/years, applications, interviews, and placements.
+- Marshmallow schemas for request validation and response serialization.
 
-* Company profile registration
-* Admin approval workflow
-* Create and manage job postings
-* Review applications
-* Shortlist and reject candidates
-* Schedule interviews
-* Manage placement drive status
-* Publish hiring decisions
+### Frontend
 
-### Admin Portal
+The Vue application includes authentication screens and administrator pages for the dashboard, companies, students, placement drives, and applications.
 
-* Platform-wide dashboard
-* Company approval and management
-* Student management
-* Job posting moderation
-* Application monitoring
-* User deactivation and blacklisting
-* Placement statistics overview
+The student and company route groups are present, but several of their views are currently only placeholder templates. In particular, the student dashboard/profile/applications/placements views and company dashboard/profile/drives/applications views do not yet provide complete interfaces for the corresponding backend workflows.
 
-### Placement Management
+### Background-processing code
 
-* Placement drive creation
-* Application lifecycle management
-* Interview scheduling
-* Placement record tracking
-* Offer management
+The backend contains Celery task modules for CSV application exports, application-deadline and interview reminders, and monthly placement reports. These tasks depend on Redis and configured email delivery. Their end-to-end operation has not been verified as part of this archived snapshot.
 
-### Background Processing
+## Technology stack
 
-* Interview reminder jobs
-* Placement report generation
-* CSV export processing
-* Scheduled analytics tasks
+| Area | Technologies |
+| --- | --- |
+| Frontend | Vue 3, Vite, Pinia, Vue Router, Axios |
+| UI styling | Bootstrap 5 and Bootstrap Icons (loaded from CDN) |
+| Backend | Python, Flask, Flask-CORS |
+| Database / ORM | SQLite by default, Flask-SQLAlchemy, SQLAlchemy |
+| Authentication | Flask-JWT-Extended, Werkzeug password hashing utilities |
+| Validation / serialization | Flask-Marshmallow, Marshmallow-SQLAlchemy |
+| Caching / background jobs | Flask-Caching, Redis, Celery |
+| Email | Flask-Mail |
 
-### Performance Optimization
-
-* Redis-based caching
-* Optimized API responses
-* Asynchronous background workers using Celery
-
----
-
-## Architecture
+## Repository structure
 
 ```text
-placement-portal-v2/
+Placement-Portal-Application-main/
 ├── backend/
 │   ├── app/
-│   │   ├── models/              # SQLAlchemy database models
-│   │   ├── routes/              # API endpoints
-│   │   ├── services/            # Business logic layer
-│   │   ├── schemas/             # Marshmallow validation schemas
-│   │   ├── tasks/               # Celery background jobs
-│   │   ├── utils/               # Utility functions
-│   │   ├── extensions.py        # Flask extensions
-│   │   └── config.py            # Application configuration
-│   │
-│   ├── migrations/             # Database migrations
-│   ├── seed.py                 # Initial admin seeding
-│   ├── run.py                  # Application entry point
-│   └── requirements.txt
-│
+│   │   ├── models/          # SQLAlchemy models
+│   │   ├── routes/          # Flask API blueprints
+│   │   ├── schemas/         # Marshmallow schemas
+│   │   ├── services/        # Application/business logic
+│   │   ├── tasks/           # Celery task definitions
+│   │   ├── utils/           # Decorators, errors, response helpers
+│   │   ├── config.py
+│   │   ├── extensions.py
+│   │   └── __init__.py      # Flask application factory
+│   ├── celery_worker.py
+│   ├── requirements.txt
+│   ├── run.py
+│   └── seed.py
 ├── frontend/
 │   ├── src/
-│   │   ├── views/
 │   │   ├── components/
 │   │   ├── router/
-│   │   ├── stores/
 │   │   ├── services/
-│   │   └── assets/
-│
-├── docker-compose.yml
-├── .env.example
+│   │   ├── stores/
+│   │   └── views/
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
 └── README.md
 ```
 
----
+## Running locally
 
-## Tech Stack
-
-| Layer               | Technology  |
-| ------------------- | ----------- |
-| **Frontend**        | Vue.js      |
-| **Backend**         | Flask       |
-| **Language**        | Python      |
-| **Database**        | SQLite      |
-| **ORM**             | SQLAlchemy  |
-| **Authentication**  | JWT         |
-| **Validation**      | Marshmallow |
-| **Caching**         | Redis       |
-| **Background Jobs** | Celery      |
-| **API Style**       | REST API    |
-
----
-
-## Core Database Models
-
-### User
-
-Supports three system roles:
-
-* Admin
-* Company
-* Student
-
-### Student
-
-* Personal information
-* Education details
-* Skills
-* Resume
-* Placement history
-
-### Company
-
-* Company profile
-* Industry
-* Location
-* Approval status
-
-### Job Position
-
-* Position title
-* Job description
-* Salary package
-* Required skills
-* Eligibility criteria
-
-### Application
-
-* Student association
-* Job association
-* Application status
-* Application timestamps
-
-### Interview
-
-* Scheduled interviews
-* Interview feedback
-* Selection outcomes
-
-### Placement
-
-* Final placement records
-* Salary package
-* Joining details
-
----
-
-## Application Workflow
-
-```text
-Student Registration
-        │
-        ▼
-Profile Completion
-        │
-        ▼
-Browse Job Opportunities
-        │
-        ▼
-Apply for Position
-        │
-        ▼
-Application Review
-        │
-        ▼
-Shortlisted
-        │
-        ▼
-Interview Scheduled
-        │
-        ▼
-Selected / Rejected
-        │
-        ▼
-Placement Record Created
-```
-
----
-
-## API Modules
-
-### Authentication
-
-```http
-POST /api/auth/register/student
-POST /api/auth/register/company
-POST /api/auth/login
-POST /api/auth/logout
-```
-
-### Students
-
-```http
-GET    /api/students/profile
-PUT    /api/students/profile
-GET    /api/students/applications
-```
-
-### Companies
-
-```http
-GET    /api/companies/profile
-PUT    /api/companies/profile
-GET    /api/companies/jobs
-POST   /api/companies/jobs
-PATCH  /api/companies/jobs/:id
-```
-
-### Job Positions
-
-```http
-GET    /api/jobs
-GET    /api/jobs/:id
-POST   /api/jobs
-PATCH  /api/jobs/:id
-DELETE /api/jobs/:id
-```
-
-### Applications
-
-```http
-POST   /api/applications
-GET    /api/applications
-PATCH  /api/applications/:id
-```
-
-### Placements
-
-```http
-GET    /api/placements
-POST   /api/placements
-```
-
----
-
-## Milestone Roadmap
-
-### Core Requirements
-
-* [ ] Database Models and Schema Setup
-* [ ] Authentication and Role-Based Access
-* [ ] Admin Dashboard and Management
-* [ ] Company Dashboard and Job Management
-* [ ] Student Dashboard and Application System
-* [ ] Application History and Status Tracking
-* [ ] Celery Background Jobs and Reports
-* [ ] Redis Caching and API Optimization
-
-### Recommended Enhancements
-
-* [ ] Progressive Web App (PWA)
-* [ ] Mobile Responsive Design
-* [ ] Placement Analytics Dashboard
-* [ ] ATS Resume Screening
-* [ ] Public Placement Statistics Dashboard
-
----
-
-## Local Development
+These steps describe the development setup. They do not imply that the incomplete application is production-ready.
 
 ### Prerequisites
 
-* Python 3.10+
-* Node.js 18+
-* Redis
-* npm
+- Python 3.10 or later
+- Node.js 20.19 or later, or Node.js 22.12 or later (required by the Vite version recorded in `package-lock.json`)
+- npm
+- Redis, for the configured cache and Celery-related functionality
 
----
+### 1. Start Redis
 
-### Backend Setup
+Start a local Redis server using your operating system's Redis installation. The default application configuration expects Redis at:
+
+```text
+redis://localhost:6379/0
+```
+
+Set `REDIS_URL` in the environment to use a different address.
+
+### 2. Set up and run the backend
+
+From the repository root:
 
 ```bash
 cd backend
 
-python -m venv venv
+python -m venv .venv
+```
 
-# Linux / macOS
-source venv/bin/activate
+Activate the virtual environment:
 
-# Windows
-venv\Scripts\activate
+```bash
+# macOS / Linux
+source .venv/bin/activate
 
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+Install the Python dependencies and start Flask:
+
+```bash
 pip install -r requirements.txt
-
 python run.py
 ```
 
-Backend runs on:
+The API is served at:
 
 ```text
 http://localhost:5000
 ```
 
----
+The default configuration uses SQLite. The database file is created at `backend/instance/placement.db` when the application initializes. The application currently calls `db.create_all()` during startup; a database migration workflow is not included in this repository.
 
-### Frontend Setup
+### 3. Create a local administrator account
+
+In a second terminal, from the `backend` directory with the virtual environment activated, run:
+
+```bash
+flask --app run.py seed-admin
+```
+
+The seed command reads `ADMIN_EMAIL` and `ADMIN_PASSWORD` from the environment. If they are not set, the source code falls back to `admin@ppa.com` and `admin123`.
+
+**Security note:** These fallback credentials are for local development only. Set your own values before creating the administrator account, and never expose the default credentials on a public or deployed instance.
+
+### 4. Set up and run the frontend
+
+In another terminal, from the repository root:
 
 ```bash
 cd frontend
-
 npm install
-
 npm run dev
 ```
 
-Frontend runs on:
+Vite serves the frontend at:
 
 ```text
 http://localhost:5173
 ```
 
----
+The Vite development configuration proxies requests beginning with `/api` to `http://localhost:5000`.
 
-### Redis Setup
+## Configuration
 
-```bash
-redis-server
-```
+The backend loads environment variables through `python-dotenv`. No `.env.example` file is included in this repository. The following variables are read by the application:
 
----
+| Variable | Purpose | Default / requirement |
+| --- | --- | --- |
+| `FLASK_ENV` | Selects the configuration (`default`, `development`, or `production`) | `default` |
+| `SECRET_KEY` | Flask application secret | Development placeholder in source; set explicitly |
+| `JWT_SECRET_KEY` | JWT signing secret | Falls back to `SECRET_KEY`; set explicitly |
+| `DATABASE_URL` | SQLAlchemy database connection | SQLite database under `backend/instance/` |
+| `REDIS_URL` | Redis connection for caching and Celery | `redis://localhost:6379/0` |
+| `ADMIN_EMAIL` | Email for the seeded administrator | `admin@ppa.com` |
+| `ADMIN_PASSWORD` | Password for the seeded administrator | `admin123` |
+| `MAIL_SERVER` | SMTP server | `localhost` |
+| `MAIL_PORT` | SMTP port | `1025` |
+| `MAIL_USE_TLS` | Enable SMTP TLS (`true` / `false`) | `false` |
+| `MAIL_USERNAME` | SMTP username | Unset |
+| `MAIL_PASSWORD` | SMTP password | Unset |
+| `MAIL_DEFAULT_SENDER` | Default sender address | `noreply@placement.local` |
 
-### Celery Worker
+The production configuration validates that `SECRET_KEY`, `JWT_SECRET_KEY`, `DATABASE_URL`, and `REDIS_URL` are set. Email-related tasks also require a working SMTP configuration.
 
-```bash
-celery -A app.celery worker --loglevel=info
-```
+## API overview
 
----
+The Flask API is organized into these route groups:
 
-## Future Enhancements
+| Route group | Purpose |
+| --- | --- |
+| `/api/auth` | Student/company registration and login |
+| `/api/admin` | Admin dashboard and management actions |
+| `/api/student` | Student profile, drives, applications, placements, and export |
+| `/api/company` | Company profile, drives, application review, and interviews |
+| `/api/drives` | Public listing and detail retrieval for approved placement drives |
+| `/api/applications` | Authenticated application detail retrieval |
 
-* Resume ATS Scoring
-* Email Notification System
-* Real-Time Updates
-* Placement Analytics Dashboard
-* Docker Deployment
-* CI/CD Pipeline
-* Cloud Storage Integration
-* Multi-Institute Support
+Authentication uses bearer JWTs for protected endpoints. Access to protected routes depends on the role encoded in the token; company drive and recruitment actions additionally require company approval.
 
----
+## Data model
 
-## Security Considerations
+The backend defines the following main entities:
 
-* JWT-based authentication
-* Password hashing using Werkzeug security utilities
-* Protected API routes
-* Role-based authorization
-* Input validation using Marshmallow schemas
-* Secure company approval workflow
+- **User:** email, password hash, role, account status, and login metadata.
+- **Student:** student profile, academic information, resume path, and related skills.
+- **Company:** company profile, approval status, and account status.
+- **PlacementDrive:** job/drive details, eligibility criteria, deadline, and approval status.
+- **Application:** a student's application to a placement drive and its status.
+- **Interview:** interview schedule, mode, venue/link, notes, and result.
+- **Placement:** placement details associated with a student, company, and application.
 
----
+## Known limitations
 
-## Project Status
+- The project is incomplete and has been archived; no further maintenance is planned.
+- Several student- and company-facing Vue views are placeholders rather than finished user interfaces.
+- The presence of backend routes and task modules does not establish that every workflow is fully integrated or tested.
+- There is no automated test suite in the repository.
+- There is no database migration setup, Docker Compose configuration, CI/CD pipeline, or deployment configuration in this repository snapshot.
+- The default configuration contains development-oriented settings and must not be used as-is for deployment.
+- Redis and SMTP are external services; background jobs and email features require separate configuration and verification.
 
-🚧 **Active Development**
+## Archived project note
 
-This project is being developed as part of the **Modern Application Development II (MAD-II)** course and follows a milestone-driven roadmap covering authentication, placement management, reporting, caching, analytics, and deployment.
+This repository is retained for educational and reference purposes. It reflects the state of the project when development stopped. Some features are partially implemented, some frontend screens are placeholders, and setup or runtime behavior may require further work.
 
----
+## Author and academic context
 
-## Author
-
-**Tanuj Nain**
-
-Placement Portal Application V2
-Modern Application Development II (MAD-II)
+**Author:** Tanuj Nain  
+**Course:** Modern Application Development II (MAD-II)  
+**Project:** Placement Portal Application
